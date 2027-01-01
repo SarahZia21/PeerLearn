@@ -1,3 +1,4 @@
+import { Stats, Empty } from './ui'
 import { api, act, useData, form } from './api'
 export default function Admin() {
   const [stats, loadStats] = useData('/admin/stats')
@@ -7,9 +8,12 @@ export default function Admin() {
   const run = (fn, load) => act(async () => { await fn(); load(); loadStats() })
   return <>
     <h2>Dashboard</h2>
-    <div className="card"><b>Users: {stats.users}</b>
-      {stats.bookings_per_subject?.map(x => <span key={x.subject}>{x.subject}: {x.count} bookings</span>)}
-      <span>Top tutors: {stats.top_tutors?.map(t => `${t.name} (${t.rating.toFixed(1)})`).join(', ')}</span></div>
+    <Stats items={[['Users', stats.users], ['Bookings', stats.bookings_per_subject?.reduce((n, x) => n + x.count, 0)], ['Tutors to approve', tutors.filter(t => !t.approved).length], ['Subjects', subjects.length]]} />
+    <h2>Bookings per subject</h2>
+    {!stats.bookings_per_subject?.length && <Empty>The chart fills in after the first booking.</Empty>}
+    {stats.bookings_per_subject?.map(x => <div key={x.subject} className="mb-2"><p>{x.subject}: {x.count}</p>
+      <div className="h-3 rounded bg-teal-700" style={{ width: 100 * x.count / Math.max(...stats.bookings_per_subject.map(y => y.count)) + '%' }} /></div>)}
+    <p className="mt-4">Top tutors: {stats.top_tutors?.map(t => `${t.name} (${t.rating.toFixed(1)})`).join(', ') || 'none yet'}</p>
     <h2>Tutors</h2>
     {tutors.map(t => <div key={t.id} className="card"><span>{t.name}, semester {t.semester}</span>
       <button onClick={() => run(() => api.patch(`/admin/tutors/${t.id}/approve?approved=${!t.approved}`), loadTutors)}>{t.approved ? 'Revoke' : 'Approve'}</button></div>)}

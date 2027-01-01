@@ -23,15 +23,15 @@ function App() {
   if (!ready) return <p className="p-4">Loading... (the free server can take a minute to wake)</p>
   const guard = (role, page) => user?.role === role ? page : <Navigate to="/" />
   return <BrowserRouter>
-    <header className="flex flex-wrap items-center gap-3 bg-indigo-800 p-4 text-white">
-      <b className="mr-auto text-xl">PeerLearn</b>
+    <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
+      <div className="mr-auto"><b className="brand text-2xl">PeerLearn</b></div>
       {user && <><form className="flex gap-2" onSubmit={e => { const d = form(e); act(async () => { await api.put('/users/me', d); await load(); notify('Name updated') }) }}>
-        <input name="name" defaultValue={user.name} aria-label="Your name" className="w-36 text-slate-900" /><button>Save</button></form>
-        <span>{user.role}</span>
+        <input name="name" defaultValue={user.name} aria-label="Your name" className="w-36" /><button>Save</button></form>
+        <span className="badge">{user.role}</span>
         <button onClick={() => { sessionStorage.clear(); location.assign('/') }}>Log out</button></>}
     </header>
-    <main className="mx-auto max-w-3xl p-4">
-    {note && <p role="status" className="card justify-between border-l-4 border-indigo-700">{note}<button onClick={() => setNote('')}>Close</button></p>}<Routes>
+    <main className="mx-auto max-w-4xl p-4 pb-16">
+    {note && <p role="status" className="card justify-between border-l-4 border-amber-400">{note}<button onClick={() => setNote('')}>Close</button></p>}<Routes>
       <Route path="/" element={user ? <Navigate to={'/' + user.role} /> : <Auth onLogin={load} />} />
       <Route path="/student" element={guard('student', <Student />)} />
       <Route path="/tutor" element={guard('tutor', <Tutor />)} />

@@ -1,3 +1,4 @@
+import { Stats, Badge, Stars, Empty } from './ui'
 import { api, act, useData, when, form, notify } from './api'
 export default function Tutor() {
   const [subjects] = useData('/subjects')
@@ -13,7 +14,9 @@ export default function Tutor() {
     const d = form(e)
     act(async () => { await api.post('/slots', { start_time: new Date(d.start).toISOString(), end_time: new Date(d.end).toISOString() }); loadSlots() })
   }
+  const count = s => mine.filter(b => b.status === s).length
   return <>
+    <Stats items={[['New requests', count('pending')], ['Upcoming sessions', count('confirmed')], ['Completed', count('completed')], ['Your rating', me.rating?.toFixed(1)]]} />
     <h2>My profile</h2>
     <p className="mb-2">{me.approved ? 'Approved' : 'Waiting for admin approval'}, rating {me.rating?.toFixed(1)}</p>
     {me.id && <form onSubmit={saveProfile} className="card">
@@ -28,12 +31,14 @@ export default function Tutor() {
     {slots.map(s => <div key={s.id} className="card"><span>{when(s.start_time)} to {when(s.end_time)}</span>
       <button onClick={() => act(async () => { await api.delete(`/slots/${s.id}`); loadSlots() })}>Delete</button></div>)}
     <h2>Booking requests and history</h2>
-    {mine.map(b => <div key={b.id} className="card"><span>{b.subject} for {b.student}, {when(b.start_time)}: <b>{b.status}</b></span>
+    {mine.map(b => <div key={b.id} className="card"><span>{b.subject} for {b.student}, {when(b.start_time)} <Badge status={b.status} /></span>
       {({ pending: ['confirmed', 'cancelled'], confirmed: ['completed', 'cancelled'] }[b.status] || []).map(status =>
         <button key={status} onClick={() => act(async () => { await api.patch(`/bookings/${b.id}/status`, { status }); loadMine() })}>
           {{ confirmed: 'Accept', completed: 'Mark completed', cancelled: 'Reject / cancel' }[status]}</button>)}
     </div>)}
+    {!mine.length && <Empty>No requests yet. Add a slot so students can book you.</Empty>}
     <h2>My reviews</h2>
-    {me.reviews?.map(x => <div key={x.id} className="card">{x.rating}/5 {x.comment}</div>)}
+    {!me.reviews?.length && <Empty>Reviews appear here after completed sessions.</Empty>}
+    {me.reviews?.map(x => <div key={x.id} className="card"><Stars value={x.rating} /> {x.comment}</div>)}
   </>
 }
