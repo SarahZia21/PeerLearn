@@ -8,7 +8,7 @@ from ..schemas import *
 from ..services.common import get, save, profile, me_out, tutor_out, now
 from ..services import slot_service, booking_service
 
-r = APIRouter(prefix="/api")
+r = APIRouter(prefix="/api", tags=["Subjects"])
 DB, Any_, Admin = Depends(get_db), Depends(need()), Depends(need("admin"))
 Student, TutorU = Depends(need("student")), Depends(need("tutor"))
 
