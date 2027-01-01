@@ -1,0 +1,23 @@
+import { useState } from 'react'
+import { api, act, form } from './api'
+export default function Auth({ onLogin }) {
+  const [isNew, setNew] = useState(false)
+  const submit = e => {
+    const d = form(e)
+    act(async () => {
+      if (isNew) await api.post('/auth/register', d)
+      const r = await api.post('/auth/login', new URLSearchParams({ username: d.email, password: d.password }))
+      sessionStorage.setItem('token', r.data.access_token)
+      await onLogin()
+    })
+  }
+  return <form onSubmit={submit} className="mx-auto mt-10 grid max-w-sm gap-3">
+    <h2>{isNew ? 'Create account' : 'Log in'}</h2>
+    {isNew && <><input name="name" placeholder="Name" required minLength={2} />
+      <select name="role"><option value="student">Student</option><option value="tutor">Tutor</option></select></>}
+    <input name="email" type="email" placeholder="Email" required />
+    <input name="password" type="password" placeholder="Password" required minLength={8} />
+    <button>{isNew ? 'Register' : 'Log in'}</button>
+    <a className="cursor-pointer underline" onClick={() => setNew(!isNew)}>{isNew ? 'I have an account' : 'Create an account'}</a>
+  </form>
+}
