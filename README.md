@@ -17,7 +17,7 @@ Rules: no overlapping slots, one active booking per slot, one review per complet
 | Front end | React 18, Vite, React Router, Axios, Tailwind CSS, served by Nginx |
 | Back end | FastAPI, Pydantic, Uvicorn |
 | ORM and migrations | SQLAlchemy 2, Alembic |
-| Database | PostgreSQL 16 |
+| Database | PostgreSQL (16 with Docker Compose, 18 on Render) |
 | Security | JWT, bcrypt, role based access control |
 | Deployment | Docker, Docker Compose, Render |
 
@@ -84,4 +84,10 @@ The tests write data, so use a separate test database. Set DATABASE_URL to it, t
 ## Deployment
 In Render choose New, Blueprint, and select this repository (`render.yaml`). Enter a strong ADMIN_PASSWORD when asked. Check that FRONTEND_URL and VITE_API_URL match the addresses Render gives.
 
-**Live URL:** to be added after deployment
+**Live URL:** https://peerlearn-web-yrch.onrender.com
+
+**API documentation (Swagger):** https://peerlearn-api-xlhd.onrender.com/docs
+
+The free services sleep when idle, so the first request can take about a minute.
+
+
